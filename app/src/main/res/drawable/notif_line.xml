@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Elegant static status line for the notification card: green → teal gradient, rounded ends.
+     A plain drawable (no per-second bitmap), so the card costs almost no battery. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:startColor="#22C55E" android:centerColor="#34D399" android:endColor="#2DD4BF"
+        android:angle="0"/>
+    <corners android:radius="2dp"/>
+</shape>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="ping" android:enabled="true" android:icon="@drawable/ic_sc_ping"
+        android:shortcutShortLabel="@string/sc_ping" android:shortcutLongLabel="@string/sc_ping">
+        <intent android:action="com.rex.vpn.PING" android:targetPackage="com.rex.vpn" android:targetClass="com.rex.vpn.MainActivity" />
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,249 @@
+name: Build APK
+
+# Every push (with a file change): build the APK and keep it as a run artifact (no release).
+# A release is made only when the commit message has [release] (or a tag like v0.1.5 is pushed).
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', 'docs/**']
+    tags: ['v*']
+  workflow_dispatch:
+
+# Building only reads. Only the small release job below may write (make a release).
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    outputs:
+      vn: ${{ steps.ver.outputs.vn }}
+      tag: ${{ steps.ver.outputs.tag }}
+      name: ${{ steps.ver.outputs.name }}
+      pre: ${{ steps.ver.outputs.pre }}
+    env:
+      NDK_VERSION: 30.0.16248370
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (pinned)
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3   # v4 (pinned)
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a   # v4 (pinned)
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Android NDK (one exact version for every engine)
+        run: |
+          D="$ANDROID_HOME/ndk/$NDK_VERSION"
+          if [ ! -d "$D" ]; then (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null; fi
+          test -d "$D"
+          echo "ANDROID_NDK_LATEST_HOME=$D" >> "$GITHUB_ENV"
+
+      - name: Xray core (AndroidLibXrayLite)
+        run: |
+          mkdir -p app/libs
+          # pinned release + checksum: a changed file never gets into a signed APK
+          curl -fsSL --retry 3 -o app/libs/libv2ray.aar https://github.com/2dust/AndroidLibXrayLite/releases/download/v26.12.11/libv2ray.aar
+          echo "228e169a49c44a7f49474c8eff900201c035f2e1abe16088dfeeaee491544d20  app/libs/libv2ray.aar" | sha256sum -c -
+          ls -la app/libs
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff   # v5 (pinned)
+        with:
+          go-version: '1.20.14'   # Hysteria v1 (quic-go 0.34) builds only with Go 1.20
+          cache: false
+
+      - name: UDP Custom engine (Hysteria v1.3.5 client, HTTP Custom login)
+        run: |
+          set -e
+          git clone -q --depth 1 -b v1.3.5 https://github.com/apernet/hysteria /tmp/hysteria-1.3.5
+          test "$(git -C /tmp/hysteria-1.3.5 rev-parse HEAD)" = 57c5164854d6cfe00bead730cce731da2babe406
+          python3 tools/hy1_patch.py /tmp/hysteria-1.3.5/core/cs/client.go
+          cd /tmp/hysteria-1.3.5/app
+          for a in arm64:arm64-v8a arm:armeabi-v7a; do
+            mkdir -p $GITHUB_WORKSPACE/app/src/main/jniLibs/${a#*:}
+            CGO_ENABLED=0 GOOS=linux GOARCH=${a%%:*} GOARM=7 go build -trimpath -ldflags "-s -w" -o $GITHUB_WORKSPACE/app/src/main/jniLibs/${a#*:}/libhy1.so ./cmd
+          done
+          ls -la $GITHUB_WORKSPACE/app/src/main/jniLibs/*
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff   # v5 (pinned)
+        with:
+          go-version: '1.27.5'
+          cache: false
+
+      - name: DNS tunnel engines (dnstt and VayDNS clients)
+        run: |
+          set -e
+          export GOPATH=/tmp/gp GOFLAGS=-mod=mod
+          for a in arm64:arm64-v8a arm:armeabi-v7a; do
+            g=${a%%:*}; d=$GITHUB_WORKSPACE/app/src/main/jniLibs/${a#*:}
+            mkdir -p $d
+            CGO_ENABLED=0 GOOS=linux GOARCH=$g GOARM=7 go install -trimpath -ldflags "-s -w" www.bamsoftware.com/git/dnstt.git/dnstt-client@v1.20240513.0
+            cp /tmp/gp/bin/linux_$g/dnstt-client $d/libdnstt.so
+          done
+          git init -q /tmp/vay && git -C /tmp/vay fetch -q --depth 1 https://github.com/net2share/vaydns a0ff70110d5e96686ab8f4c8e1c44cd09be07a75 && git -C /tmp/vay checkout -q FETCH_HEAD   # pinned commit; has replace lines: build inside its module
+          cd /tmp/vay
+          for a in arm64:arm64-v8a arm:armeabi-v7a; do
+            CGO_ENABLED=0 GOOS=linux GOARCH=${a%%:*} GOARM=7 go build -trimpath -ldflags "-s -w" -o $GITHUB_WORKSPACE/app/src/main/jniLibs/${a#*:}/libvaydns.so ./vaydns-client
+          done
+          ls -la $GITHUB_WORKSPACE/app/src/main/jniLibs/*
+
+      - name: OpenVPN engine (OpenVPN 2.6, Android build, OpenSSL 3.0)
+        run: |
+          set -e
+          NDK=$ANDROID_NDK_LATEST_HOME; TC=$NDK/toolchains/llvm/prebuilt/linux-x86_64
+          git clone -q --depth 1 -b openssl-3.0.22 https://github.com/openssl/openssl /tmp/ossl-src
+          test "$(git -C /tmp/ossl-src rev-parse HEAD)" = a279090b9cd6b682a5a178410765a63e619fa2d9
+          git clone -q --depth 1 -b v2.6.23 https://github.com/OpenVPN/openvpn /tmp/ovpn
+          test "$(git -C /tmp/ovpn rev-parse HEAD)" = 49620843c487a7fee58e3030b7c88681c115e24e
+          python3 tools/ovpn_patch.py /tmp/ovpn
+          for a in arm64-v8a:android-arm64 armeabi-v7a:android-arm; do
+            abi=${a%%:*}; ot=${a#*:}
+            rm -rf /tmp/ossl && cp -r /tmp/ossl-src /tmp/ossl
+            ( cd /tmp/ossl && export PATH=$TC/bin:$PATH ANDROID_NDK_ROOT=$NDK \
+              && ./Configure $ot -D__ANDROID_API__=26 -Wno-macro-redefined no-shared no-tests --prefix=/tmp/ossl-$abi --libdir=lib > /dev/null \
+              && make -j4 build_libs > /dev/null && make install_dev > /dev/null )
+            O=/tmp/ossl-$abi
+            # pkg-config must see only this OpenSSL (the runner's own one adds zstd / jitterentropy)
+            PKG_CONFIG_LIBDIR=$O/lib/pkgconfig PKG_CONFIG_PATH= cmake -S /tmp/ovpn -B /tmp/ovpn/b-$abi -DCMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake -DANDROID_ABI=$abi -DANDROID_PLATFORM=26 \
+              -DREX_ANDROID=ON -DUNSUPPORTED_BUILDS=ON -DENABLE_LZ4=OFF -DENABLE_LZO=OFF -DENABLE_PKCS11=OFF -DUSE_WERROR=OFF -DBUILD_TESTING=OFF \
+              -DCMAKE_BUILD_TYPE=Release -DOPENSSL_ROOT_DIR=$O -DOPENSSL_USE_STATIC_LIBS=TRUE -DOPENSSL_INCLUDE_DIR=$O/include \
+              -DOPENSSL_CRYPTO_LIBRARY=$O/lib/libcrypto.a -DOPENSSL_SSL_LIBRARY=$O/lib/libssl.a > /tmp/ovpn-cmake-$abi.log || { cat /tmp/ovpn-cmake-$abi.log; exit 1; }
+            cmake --build /tmp/ovpn/b-$abi -j4 --target openvpn 2>&1 | grep -E "error|warning: implicit|Linking|Built" || true
+            test -f /tmp/ovpn/b-$abi/openvpn
+            $TC/bin/llvm-strip /tmp/ovpn/b-$abi/openvpn
+            mkdir -p app/src/main/jniLibs/$abi
+            cp /tmp/ovpn/b-$abi/openvpn app/src/main/jniLibs/$abi/libovpn.so
+          done
+          file app/src/main/jniLibs/*/libovpn.so || true
+
+      - name: Slipstream engine (Rust client, Android NDK)
+        run: |
+          set -e
+          git init -q /tmp/ssr && git -C /tmp/ssr remote add origin https://github.com/Mygod/slipstream-rust
+          git -C /tmp/ssr fetch -q --depth 1 origin 7de506b222c83ae97a19a618e33fe26899af1bd5 && git -C /tmp/ssr checkout -q FETCH_HEAD   # pinned commit
+          git -C /tmp/ssr submodule update -q --init --recursive --depth 1
+          rustup target add aarch64-linux-android armv7-linux-androideabi
+          cargo install cargo-ndk --version 4.1.2 --locked
+          export ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME ANDROID_PLATFORM=26
+          cd /tmp/ssr
+          TC=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin
+          for a in arm64-v8a:aarch64-linux-android:aarch64-linux-android26 armeabi-v7a:armv7-linux-androideabi:armv7a-linux-androideabi26; do
+            abi=${a%%:*}; r=${a#*:}; t=${r%%:*}; cl=${r#*:}
+            export CC=$TC/$cl-clang AR=$TC/llvm-ar RUST_ANDROID_GRADLE_CC=$TC/$cl-clang RUST_ANDROID_GRADLE_AR=$TC/llvm-ar   # slipstream-ffi builds its own C files with these
+            # 1st pass builds the vendored OpenSSL; picoquic's CMake (NDK toolchain) can not find it by itself,
+            # so the 2nd pass names the files directly.
+            echo "C compiler for $abi: $CC"; $CC --version | head -1
+            ANDROID_ABI=$abi cargo ndk -t $abi -P 26 build --release -p slipstream-client --features openssl-vendored,picoquic-minimal-build >/dev/null 2>&1 || true
+            OD=$(dirname $(find target/$t/release/build -path '*openssl-sys*' -name libcrypto.a | head -1))/..
+            echo "OpenSSL for $abi: $OD"; ls $OD/lib* $OD/include | head
+            ( export OPENSSL_ROOT_DIR=$(realpath $OD) OPENSSL_INCLUDE_DIR=$(realpath $OD/include) OPENSSL_USE_STATIC_LIBS=TRUE
+              mkdir -p /tmp/nopc; export PKG_CONFIG_LIBDIR=/tmp/nopc PKG_CONFIG_PATH= PKG_CONFIG_SYSROOT_DIR=   # pkg-config finds nothing: not the runner's own OpenSSL
+              export OPENSSL_CRYPTO_LIBRARY=$(realpath $(find $OD -name libcrypto.a | head -1)) OPENSSL_SSL_LIBRARY=$(realpath $(find $OD -name libssl.a | head -1))
+              rm -rf .picoquic-build
+              ANDROID_ABI=$abi cargo ndk -t $abi -P 26 build --release -p slipstream-client --features openssl-vendored,picoquic-minimal-build ) \
+              && cp target/$t/release/slipstream-client $GITHUB_WORKSPACE/app/src/main/jniLibs/$abi/libslipstream.so \
+              || { echo "::error::Slipstream for $abi did not build: no release without every engine"; exit 1; }
+          done
+      - name: Version
+        id: ver
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+          RUN: ${{ github.run_number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          FILEV="$(tr -d ' \n\r' < VERSION 2>/dev/null || true)"
+          if printf '%s' "$MSG" | grep -q '\[release\]'; then
+            # A public release needs a clean VERSION (like 1.0.31), higher than the last public release.
+            if ! printf '%s' "$FILEV" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+              echo "::error::VERSION must look like 1.0.31 (found: '$FILEV')"; exit 1
+            fi
+            LAST="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/latest" 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get("tag_name","").lstrip("v"))' 2>/dev/null || true)"
+            if [ -n "$LAST" ] && [ "$(printf '%s\n%s\n' "$LAST" "$FILEV" | sort -V | tail -1)" != "$FILEV" -o "$LAST" = "$FILEV" ]; then
+              echo "::error::VERSION $FILEV is not higher than the last public release $LAST"; exit 1
+            fi
+            echo "vn=$FILEV" >> "$GITHUB_OUTPUT"; echo "tag=v$FILEV" >> "$GITHUB_OUTPUT"
+            echo "name=ReX VPN v$FILEV" >> "$GITHUB_OUTPUT"; echo "pre=false" >> "$GITHUB_OUTPUT"
+          elif printf '%s' "$FILEV" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            # test build of the coming version: the app shows the same number as its notes (1.0.31-beta.83)
+            echo "vn=$FILEV-beta.$RUN" >> "$GITHUB_OUTPUT"; echo "tag=v$FILEV-beta.$RUN" >> "$GITHUB_OUTPUT"
+            echo "name=ReX VPN v$FILEV beta $RUN (test)" >> "$GITHUB_OUTPUT"; echo "pre=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "vn=0.1.$RUN" >> "$GITHUB_OUTPUT"; echo "tag=v0.1.$RUN" >> "$GITHUB_OUTPUT"
+            echo "name=ReXVPN v0.1.$RUN (test)" >> "$GITHUB_OUTPUT"; echo "pre=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Unit tests
+        run: gradle testDebugUnitTest --no-daemon
+
+      # The signing key is opened ONLY inside this one step: no other step (tests, uploads,
+      # the release action) ever sees the key, its password or the lock secret, and the
+      # key file is deleted before the step ends. [release] and [beta] builds fail without it.
+      - name: Build (signed)
+        env:
+          SK: ${{ secrets.SIGNING_KEY }}
+          MSG: ${{ github.event.head_commit.message }}
+          RX_VC: ${{ github.run_number }}
+          RX_VN: ${{ steps.ver.outputs.vn }}
+        run: |
+          set -e
+          if [ -z "$SK" ]; then
+            if printf '%s' "$MSG" | grep -Eq '\[(release|beta)\]'; then
+              echo "::error::No SIGNING_KEY secret: refusing to publish a debug-signed build"; exit 1
+            fi
+            echo "::warning::No SIGNING_KEY secret: debug-signed artifact only (nothing is published)"
+            gradle assembleRelease --no-daemon; exit 0
+          fi
+          P="${SK%%|*}"
+          echo "::add-mask::$P"
+          KS="$RUNNER_TEMP/rx.jks"
+          trap 'rm -f "$KS"' EXIT
+          printf '%s' "${SK#*|}" | base64 -d > "$KS"
+          L=$(printf '%s' "rexvpn-lock-v1|$SK" | sha256sum | cut -c1-64)
+          echo "::add-mask::$L"
+          S=$(keytool -list -v -keystore "$KS" -storepass "$P" -alias rexvpn 2>/dev/null | grep -m1 'SHA256:' | awk '{print $2}' | tr -d ':')
+          if [ -z "$S" ]; then echo "::error::Could not read the signing certificate"; exit 1; fi
+          RX_KS="$KS" RX_PW="$P" RX_LOCK="$L" RX_SIG="$S" gradle assembleRelease --no-daemon
+
+      # Every protocol needs its engine: a release without one of them is refused.
+      - name: Check every engine is in the APK
+        run: python3 tools/check_apk_engines.py app/build/outputs/apk/release/*.apk
+
+      - name: Rename
+        run: |
+          mkdir out
+          cp app/build/outputs/apk/release/*.apk "out/ReXVPN-${{ steps.ver.outputs.vn }}.apk"
+          # Release notes + the hidden build number the in-app updater compares (never an older build).
+          { cat WHATSNEW.md; printf '\n\n<!-- vc:%s -->\n' "$((100 + ${{ github.run_number }}))"; } > out/notes.md
+          ls out
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4 (pinned)
+        with:
+          name: ReXVPN-${{ steps.ver.outputs.vn }}
+          path: |
+            out/*.apk
+            out/notes.md
+
+  release:
+    needs: build
+    if: contains(github.event.head_commit.message, '[release]') || contains(github.event.head_commit.message, '[beta]')
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      actions: read   # the APK built by the job above
+    steps:
+      - name: Get the built APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download ${{ github.run_id }} -R "$GITHUB_REPOSITORY" -n "ReXVPN-${{ needs.build.outputs.vn }}" -D out && ls out
+
+      - name: Release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65   # v2 (pinned)
+        with:
+          tag_name: ${{ needs.build.outputs.tag }}
+          name: ${{ needs.build.outputs.name }}
+          prerelease: ${{ needs.build.outputs.pre }}
+          body_path: out/notes.md
+          files: out/*.apk

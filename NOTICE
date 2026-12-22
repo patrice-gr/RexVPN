@@ -1,0 +1,32 @@
+ReX VPN
+Copyright (C) 2026 Ali (chaliraza777) <https://github.com/chaliraza777>
+
+ReX VPN is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License version 3 (see LICENSE), with the
+additional terms below.
+
+ADDITIONAL TERMS (GNU GPL version 3, section 7, paragraph b)
+
+These terms apply to ReX VPN and to every work based on it. Under
+section 7(b) of the GNU GPL v3, the following author attributions and legal
+notices must be preserved in every copy and every modified version:
+
+  1. The copyright notice "Copyright (C) 2026 Ali (chaliraza777)" in this
+     NOTICE file and in the README, next to any notice you add for your
+     changes.
+
+  2. In the app's About screen (its Appropriate Legal Notices), a visible
+     credit line naming the original project, for example
+     "ReX VPN by chaliraza777", with the original repository address
+     https://github.com/chaliraza777/ReXVPN. You may add your own name next
+     to it (for example "MyVPN, based on ReX VPN"), but you may not remove
+     or hide it.
+
+  3. A modified version must not use the name "ReX VPN" or its logo as its
+     own name, and must say that it is based on ReX VPN with a link to the
+     original repository: https://github.com/chaliraza777/ReXVPN
+
+Forks and changes are welcome. These terms only ask for fair credit;
+everything else in the GNU GPL v3 stays as it is. Removing the credit above
+is a copyright/license violation and ends your permission to distribute
+the software under this license.

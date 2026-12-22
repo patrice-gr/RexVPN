@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#000000</color>
+    <style name="Theme.RT" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">#007FFF</item>
+        <item name="colorPrimaryDark">#003F8F</item>
+        <item name="colorAccent">#FCDD09</item>
+        <item name="colorControlNormal">#5F6672</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="alertDialogTheme">@style/RT.Dialog</item>
+    </style>
+    <style name="RT.Dialog" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dlg</item>
+        <item name="colorAccent">#FCDD09</item>
+        <item name="android:textColorPrimary">#ECEEF2</item>
+        <item name="android:textColorSecondary">#9AA1AC</item>
+        <item name="buttonBarPositiveButtonStyle">@style/RT.Btn</item>
+        <item name="buttonBarNegativeButtonStyle">@style/RT.Btn.Neg</item>
+        <item name="buttonBarNeutralButtonStyle">@style/RT.Btn.Neg</item>
+    </style>
+    <style name="RT.Btn" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">#FCDD09</item>
+    </style>
+    <style name="RT.Btn.Neg">
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">#9AA1AC</item>
+    </style>
+    <color name="bg_light">#FFFFFF</color>
+    <style name="Theme.RT.Light" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#FFFFFF</item>
+        <item name="colorPrimaryDark">#DCEAFF</item>
+        <item name="colorAccent">#007FFF</item>
+        <item name="android:windowBackground">@color/bg_light</item>
+        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="alertDialogTheme">@style/RT.Dialog.Light</item>
+    </style>
+    <style name="RT.Dialog.Light" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dlg_light</item>
+        <item name="colorAccent">#CE1126</item>
+        <item name="android:textColorPrimary">#1E1537</item>
+        <item name="android:textColorSecondary">#6B6385</item>
+        <item name="buttonBarPositiveButtonStyle">@style/RT.Btn.L</item>
+        <item name="buttonBarNegativeButtonStyle">@style/RT.Btn.Neg</item>
+    </style>
+    <style name="RT.Btn.L" parent="RT.Btn"><item name="android:textColor">#007FFF</item></style>
+    <!-- Switch sheet: see-through, over any app -->
+    <style name="Theme.RT.Sheet" parent="Theme.RT">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.InputMethod</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <style name="Theme.RT.Sheet.Light" parent="Theme.RT.Light">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.InputMethod</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>
