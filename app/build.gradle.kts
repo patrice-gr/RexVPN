@@ -8,10 +8,10 @@ plugins {
 val vc = (System.getenv("RX_VC") ?: "1").toInt()
 
 android {
-    namespace = "com.crg.vpn"
+    namespace = "com.rex.vpn"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.crg.vpn"
+        applicationId = "com.rex.vpn"
         minSdk = 26
         targetSdk = 35
         versionCode = 100 + vc
@@ -42,7 +42,7 @@ android {
     }
     buildTypes {
         release {
-            isMinifyEnabled = true   // R8 obfuscation on for every release build
+            isMinifyEnabled = true
             isShrinkResources = true
             isDebuggable = false
             isJniDebuggable = false
