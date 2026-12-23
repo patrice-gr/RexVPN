@@ -146,7 +146,7 @@ class MainActivity : Base() {
         Store.tab = Store.str(this, "tab", "default")   // remember the last subscription tab across restarts
         maybeCheckUpdate()
         val frame = FrameLayout(this)
-        frame.background = pageBg()
+        frame.background = getDrawable(R.drawable.bg_crg)
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         frame.addView(root, FrameLayout.LayoutParams(MATCH, MATCH))
