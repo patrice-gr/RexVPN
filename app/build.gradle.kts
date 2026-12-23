@@ -26,14 +26,6 @@ android {
         buildConfigField("String", "SIG", "\"" + (System.getenv("RX_SIG") ?: "") + "\"")
         ndk { abiFilters += listOf("arm64-v8a") }
     }
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include("arm64-v8a")
-            isUniversalApk = false
-        }
-    }
     signingConfigs {
         create("rx") {
             val ks = System.getenv("RX_KS")
