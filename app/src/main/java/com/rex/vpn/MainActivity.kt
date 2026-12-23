@@ -156,7 +156,7 @@ class MainActivity : Base() {
         bar.gravity = Gravity.CENTER_VERTICAL
         bar.setPadding(dp(6), dp(10), dp(4), dp(4))
         bar.addView(ico("menu") { drawer(true) })
-        bar.addView(label("ReX VPN", 19f, C.text, true).also {
+        bar.addView(label("CRG TUN", 19f, C.text, true).also {
             it.setPadding(dp(8), 0, 0, 0); it.maxLines = 1
             it.setAutoSizeTextTypeUniformWithConfiguration(13, 19, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
         }, lp(0, dp(30), 1f))
@@ -570,7 +570,7 @@ class MainActivity : Base() {
             }
         } catch (e: Exception) { }
         AlertDialog.Builder(this).setTitle("Add Rex Toggle")
-            .setMessage("Your launcher did not accept the add request.\n\nAdd the Rex Toggle widget instead:\n1. Hold an empty spot on the home screen\n2. Tap Widgets\n3. Choose ReX VPN \u2192 Rex Toggle")
+            .setMessage("Your launcher did not accept the add request.\n\nAdd the Rex Toggle widget instead:\n1. Hold an empty spot on the home screen\n2. Tap Widgets\n3. Choose CRG TUN \u2192 Rex Toggle")
             .setPositiveButton("OK", null).show()
     }
 
@@ -687,14 +687,14 @@ class MainActivity : Base() {
         val logo = ImageView(this)
         logo.setImageResource(R.drawable.logo)   // rounded-square vector; no extra chip/padding (that made square corners stick out)
         logo.scaleType = ImageView.ScaleType.FIT_CENTER
-        logo.contentDescription = "ReX VPN"
+        logo.contentDescription = "CRG TUN"
         // Hold the logo: pin the Rex Toggle shortcut to the home screen.
         logo.setOnLongClickListener { pinRexToggle(); true }
         hr.addView(logo, lp(dp(46), dp(46)))
         val tc = LinearLayout(this)
         tc.orientation = LinearLayout.VERTICAL
         tc.setPadding(dp(12), 0, 0, 0)
-        tc.addView(label("ReX VPN", 19f, C.onAccent, true))
+        tc.addView(label("CRG TUN", 19f, C.onAccent, true))
         tc.addView(label("v$v", 12f, 0xCCFFFFFF.toInt()))
         hr.addView(tc, lp(0, WRAP, 1f))
         head.addView(hr)
@@ -725,7 +725,7 @@ class MainActivity : Base() {
         item("apps", "App filter", "Choose which apps use the VPN") { startActivity(Intent(this, SettingsActivity::class.java).putExtra("page", "apps")) }
         item("gear", "Settings") { startActivity(Intent(this, SettingsActivity::class.java)) }
         item("info", "About") {
-            AlertDialog.Builder(this).setTitle("ReX VPN $v")
+            AlertDialog.Builder(this).setTitle("CRG TUN $v")
                 .setMessage("A simple VPN client for your own servers (any V2Ray panel).\nOpen source: github.com/chaliraza777/ReXVPN")
                 .setPositiveButton("OK", null).show()
         }
@@ -782,7 +782,7 @@ class MainActivity : Base() {
         if (storageTold || isFinishing) return
         storageTold = true
         AlertDialog.Builder(this).setTitle("Changes are not saved yet")
-            .setMessage("The phone's secure storage is not working right now. Your changes are kept only while ReX VPN stays open, and are saved by themselves as soon as it works again.\n\nKeep the app open, or restart the phone if this message comes back.")
+            .setMessage("The phone's secure storage is not working right now. Your changes are kept only while CRG TUN stays open, and are saved by themselves as soon as it works again.\n\nKeep the app open, or restart the phone if this message comes back.")
             .setPositiveButton("OK", null).show()
     }
     private val onCore: () -> Unit = {
@@ -874,7 +874,7 @@ class MainActivity : Base() {
                     }
                 }
                 if (i.getStringExtra("rx_token") == Store.internalToken(this)) run()
-                else AlertDialog.Builder(this).setTitle("ReX VPN")
+                else AlertDialog.Builder(this).setTitle("CRG TUN")
                     .setMessage(if (act == PING) "Ping all configs?" else if (Core.state == Core.OFF) "Connect the VPN?" else "Disconnect the VPN?")
                     .setPositiveButton("Yes") { _, _ -> run() }.setNegativeButton("No", null).show()
                 return
@@ -1767,7 +1767,7 @@ class MainActivity : Base() {
 
     /** NetMod-style export: the link is sealed (server hidden) with the rules you tick. */
     private fun exportLocked(n0: Node) {
-        if (!Lock.arm(this)) { toast("Locked configs can only be created in the original ReX VPN app"); return }
+        if (!Lock.arm(this)) { toast("Locked configs can only be created in the original CRG TUN app"); return }
         val col = LinearLayout(this)
         col.orientation = LinearLayout.VERTICAL
         col.setPadding(dp(20), dp(6), dp(20), dp(4))
