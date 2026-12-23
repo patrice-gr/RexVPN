@@ -428,8 +428,11 @@ class SettingsActivity : Base() {
             Store.setStr(this, "upchk", "0"); Store.setStr(this, "upsnooze", "0"); Store.setStr(this, "upskip", "")
             if (Store.flag(this, "testupd", false)) checkUpdates()
         }
-        row("CRG TUN " + (try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "" }), "CRG TUN - VPN rapide et stable pour le Congo. By Patrice CRG.", null) {
+        row("CRG TUN " + (try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "" }), "CRG TUN - VPN rapide et stable pour le Congo. BY CRG.", null) {
             try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/patrice-gr/RexVPN"))) } catch (e: Exception) { }
+        }
+        row("WhatsApp CRG", "+243 973 622 250 - Appuie pour discuter", null) {
+            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/243973622250"))) } catch (e: Exception) { }
         }
         row("Check for updates", "Look for a newer version on GitHub", null) { checkUpdates() }
     }
