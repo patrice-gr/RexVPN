@@ -8,7 +8,7 @@ plugins {
 val vc = (System.getenv("RX_VC") ?: "1").toInt()
 
 android {
-    namespace = "com.rex.vpn"
+    namespace = "com.crg.vpn"
     compileSdk = 35
     defaultConfig {
         applicationId = "com.crg.vpn"
