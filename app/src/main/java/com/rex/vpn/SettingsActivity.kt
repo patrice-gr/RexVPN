@@ -251,7 +251,6 @@ class SettingsActivity : Base() {
             override fun getItemId(position: Int) = position.toLong()
             override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup?): View {
                 val a = shown[position]
-                // rows are used again while scrolling, and icons load in the background: no stutter
                 val r = (convertView as? LinearLayout) ?: LinearLayout(this@SettingsActivity).also { r ->
                     r.gravity = Gravity.CENTER_VERTICAL
                     r.setPadding(0, dp(6), 0, dp(6))
@@ -339,7 +338,7 @@ class SettingsActivity : Base() {
             pick("retry_wait", "3 s", "Wait between tries", listOf("3 s", "5 s", "10 s"))
         }
         togRow("game", false, "🎮 Game mode", "Low ping: Mux and Fragment off, UDP never blocked, MTU 1400, live ping") { changedConn() }
-        row("Quick toggle", "Add ReX VPN to the quick settings panel", null) { QuickTile.askAdd(this) { toast(it) } }
+        row("Quick toggle", "Add CRG TUN to the quick settings panel", null) { QuickTile.askAdd(this) { toast(it) } }
         row("Always-on VPN", "Android setting: keep the VPN on / block without VPN", null) {
             try { startActivity(Intent(Settings.ACTION_VPN_SETTINGS)) } catch (e: Exception) { }
         }
@@ -361,7 +360,6 @@ class SettingsActivity : Base() {
             txt("http", "10809", "HTTP proxy port", true, restart = true, range = 1024..65535)
             val ips = myIps()
             if (ips.isEmpty()) row("Turn on the hotspot", "No hotspot / Wi-Fi address found yet (tap to check again)", null) { draw() }
-            // the ports really in use (a busy port moves to the next free one while connected)
             val on = Core.running != null && !Core.tetherSkip && Core.tetherSocks > 0
             val hp = if (on) Core.tetherHttp.toString() else Store.str(this, "http", "10809")
             val sp = if (on) Core.tetherSocks.toString() else Store.str(this, "socks", "10808")
@@ -427,13 +425,11 @@ class SettingsActivity : Base() {
         row("Theme", if (C.light) "Light" else "Dark", null) { Store.setFlag(this, "light", !C.light); recreate() }
         sec("About")
         togRow("testupd", false, "Test updates", "Off: only public releases are offered. On: pre-release test builds are offered too") {
-            // Turning it on must offer the beta NOW, not after the 6 h throttle /
-            // a day's snooze / an old skip: clear those and check straight away.
             Store.setStr(this, "upchk", "0"); Store.setStr(this, "upsnooze", "0"); Store.setStr(this, "upskip", "")
             if (Store.flag(this, "testupd", false)) checkUpdates()
         }
-        row("ReX VPN " + (try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "" }), "github.com/chaliraza777/ReXVPN", null) {
-            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/chaliraza777/ReXVPN"))) } catch (e: Exception) { }
+        row("CRG TUN " + (try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "" }), "CRG TUN - VPN rapide et stable pour le Congo. By Patrice CRG.", null) {
+            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/patrice-gr/RexVPN"))) } catch (e: Exception) { }
         }
         row("Check for updates", "Look for a newer version on GitHub", null) { checkUpdates() }
     }
