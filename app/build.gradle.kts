@@ -24,7 +24,15 @@ android {
         buildConfigField("String", "LOCK_A", "\"" + hex(ByteArray(lockBytes.size) { i -> (lockBytes[i].toInt() xor mask[i].toInt()).toByte() }) + "\"")
         buildConfigField("String", "LOCK_B", "\"" + hex(mask) + "\"")
         buildConfigField("String", "SIG", "\"" + (System.getenv("RX_SIG") ?: "") + "\"")
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        ndk { abiFilters += listOf("arm64-v8a") }
+    }
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a")
+            isUniversalApk = false
+        }
     }
     signingConfigs {
         create("rx") {
@@ -51,7 +59,7 @@ android {
         }
     }
     buildFeatures { buildConfig = true }
-    packaging { jniLibs { useLegacyPackaging = true } }
+    packaging { jniLibs { useLegacyPackaging = false } }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
