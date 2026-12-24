@@ -14,29 +14,30 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * Locked configs (rexv://, format v2): the real link is encrypted, server details are
+ * Locked configs (crgtun://, format v2): the real link is encrypted, server details are
  * hidden in the app, and the owner can add rules (device, expiry, root, sniffers, logs, Wi-Fi).
- * Only the CURRENT ReX VPN format runs here: older locked files (rext://) and
+ * Only the CURRENT CRG TUN format runs here: older locked files (rext://) and
  * old-version locked files are refused without decrypting or showing their contents.
  * Note: this stops normal users from copying your server, not a determined reverse engineer.
  */
 object Lock {
     const val FORMAT_V = 2
-    const val SCHEME = "rexv://"
-    const val LEGACY_WHY = "This locked file is from an old version and does not run in ReX VPN. Ask the owner to export it again from the new ReX VPN app"
-    const val ORIGINAL_WHY = "This config only runs in the original ReX VPN app"
+    const val SCHEME = "crgtun://"
+    const val OLD_SCHEME = "rexv://"
+    const val LEGACY_WHY = "This locked file is from an old version and does not run in CRG TUN. Ask the owner to export it again from the new CRG TUN app"
+    const val ORIGINAL_WHY = "This config only runs in the original CRG TUN app"
 
     /** Any locked link, current or legacy (both are treated as sealed, never edited/shared). */
     fun isLockedLink(link: String): Boolean {
         val s = link.trimStart().lowercase()
-        return s.startsWith(SCHEME) || s.startsWith("rext://")
+        return s.startsWith(SCHEME) || s.startsWith(OLD_SCHEME) || s.startsWith("rext://")
     }
 
     /** Old-format locked file (pre-v2): refused, contents never opened. */
     fun isLegacyLink(link: String): Boolean = link.trimStart().lowercase().startsWith("rext://")
 
-    /** Pure format gate: only the current ReX VPN locked format is accepted. */
-    fun formatOk(o: JSONObject): Boolean = o.optString("app") == "rexvpn" && o.optInt("v", 0) == FORMAT_V
+    /** Pure format gate: only the current CRG TUN locked format is accepted. */
+    fun formatOk(o: JSONObject): Boolean = (o.optString("app") == "crgtun" || o.optString("app") == "rexvpn") && o.optInt("v", 0) == FORMAT_V
 
     /** The build's lock secret is stored split in two masked halves (never as one plain
      *  string in the APK); it is put back together only here, in memory. */
@@ -57,7 +58,7 @@ object Lock {
     }
 
     fun seal(o: JSONObject): String {
-        o.put("app", "rexvpn").put("v", FORMAT_V)   // version-based file: only this format runs
+        o.put("app", "crgtun").put("v", FORMAT_V)   // version-based file: only this format runs
         val iv = ByteArray(12).also { SecureRandom().nextBytes(it) }
         val c = Cipher.getInstance("AES/GCM/NoPadding")
         c.init(Cipher.ENCRYPT_MODE, key(), GCMParameterSpec(128, iv))
@@ -67,9 +68,11 @@ object Lock {
 
     fun open(link: String): JSONObject? {
         val s = link.trim()
-        if (!s.lowercase().startsWith(SCHEME)) return null   // legacy rext:// (old version): never opened
+        val low = s.lowercase()
+        if (!low.startsWith(SCHEME) && !low.startsWith(OLD_SCHEME)) return null   // legacy rext:// (old version): never opened
         return try {
-            val b = java.util.Base64.getUrlDecoder().decode(s.substring(SCHEME.length).substringBefore('#'))
+            val schemeLen = if (low.startsWith(SCHEME)) SCHEME.length else OLD_SCHEME.length
+            val b = java.util.Base64.getUrlDecoder().decode(s.substring(schemeLen).substringBefore('#'))
             if (b.size <= 12 + 16) return null   // IV + GCM tag at the very least; anything shorter is tampered/truncated
             val c = Cipher.getInstance("AES/GCM/NoPadding")
             c.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, b, 0, 12))
@@ -198,7 +201,7 @@ object Lock {
         if (!formatOk(o)) return LEGACY_WHY
         if (!original(c)) return ORIGINAL_WHY
         if (o.optBoolean("vm")) virtual(c)?.let { return "This config does not run in $it" }
-        expiryWhy(c, o)?.let { return it }
+        expiryWhy(c)?.let { return it }
         if (!hwMatches(o.optString("hw"), deviceId(c))) return "This config is locked to another device"
         if (o.optBoolean("root") && rooted(c)) return "This config does not run on rooted phones"
         if (o.optBoolean("snf")) sniffer(c)?.let { return "Remove $it to use this config" }
