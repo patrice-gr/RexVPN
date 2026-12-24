@@ -201,7 +201,7 @@ object Lock {
         if (!formatOk(o)) return LEGACY_WHY
         if (!original(c)) return ORIGINAL_WHY
         if (o.optBoolean("vm")) virtual(c)?.let { return "This config does not run in $it" }
-        expiryWhy(c)?.let { return it }
+        expiryWhy(c, o)?.let { return it }
         if (!hwMatches(o.optString("hw"), deviceId(c))) return "This config is locked to another device"
         if (o.optBoolean("root") && rooted(c)) return "This config does not run on rooted phones"
         if (o.optBoolean("snf")) sniffer(c)?.let { return "Remove $it to use this config" }
