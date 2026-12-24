@@ -38,6 +38,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="rexv" />
+                <data android:scheme="crgtun" />
                 <data android:scheme="rext" />
                 <data android:scheme="vless" />
                 <data android:scheme="vmess" />
@@ -62,7 +63,7 @@
                 <data android:scheme="file" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
-            <!-- OpenVPN files: "Open with ReX VPN" from the browser download or a file manager -->
+            <!-- OpenVPN files: "Open with CRG TUN" from the browser download or a file manager -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -78,7 +79,7 @@
         <activity android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation" android:name=".EditActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation" android:name=".SettingsActivity" android:exported="false" />
         <activity android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation" android:name=".UsageActivity" android:exported="false" />
-        <!-- Rex Toggle shortcut trampoline: no UI, forwards to the widget toggle action -->
+        <!-- CRG Toggle shortcut trampoline: no UI, forwards to the widget toggle action -->
         <activity android:name=".ToggleActivity" android:exported="true"
             android:theme="@android:style/Theme.NoDisplay"
             android:excludeFromRecents="true" android:noHistory="true"
@@ -102,7 +103,7 @@
             android:name=".QuickTile"
             android:exported="true"
             android:icon="@drawable/ic_stat"
-            android:label="ReX VPN"
+            android:label="CRG TUN"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
@@ -112,7 +113,7 @@
         <!-- exported=false: only this app (its PendingIntent) and the system widget host can reach it;
              other apps cannot toggle the VPN through the widget. -->
         <receiver android:name=".Installer$Receiver" android:exported="false" />
-        <receiver android:name=".RexWidget" android:exported="false" android:label="Rex Toggle">
+        <receiver android:name=".RexWidget" android:exported="false" android:label="CRG Toggle">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
