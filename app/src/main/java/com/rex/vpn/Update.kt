@@ -7,9 +7,6 @@ import java.net.URI
 
 /** Checks GitHub Releases for a newer ReX VPN and reports the version + download page. */
 object Update {
-    // NOT /releases/latest: that endpoint skips pre-releases, and with the Settings
-    // "Test updates" toggle ON they must be offered too. OFF (default) filters them
-    // out in parse(), so users only ever see public releases.
     private const val API = "https://api.github.com/repos/chaliraza777/ReXVPN/releases?per_page=30"
     private const val PAGE = "https://github.com/chaliraza777/ReXVPN/releases/latest"
 
@@ -23,7 +20,6 @@ object Update {
     }
 
     private const val DL = "https://github.com/chaliraza777/ReXVPN/releases/download/"
-    /** The release's APK file, only from this repo's own downloads. */
     internal fun apkOf(o: JSONObject): String {
         val a = o.optJSONArray("assets") ?: return ""
         for (i in 0 until a.length()) {
@@ -34,7 +30,6 @@ object Update {
         return ""
     }
 
-    /** SHA-256 of that APK as GitHub lists it ("sha256:…"), "" when GitHub does not say. */
     internal fun shaOf(o: JSONObject): String {
         val u = apkOf(o); if (u.isEmpty()) return ""
         val a = o.optJSONArray("assets") ?: return ""
@@ -153,11 +148,10 @@ object Update {
     const val CHECK_EVERY_MS = 6 * 60 * 60_000L
     const val SNOOZE_MS = 24 * 60 * 60_000L
 
-    // POPUP DESACTIVE POUR CRG TUN - NE JAMAIS AFFICHER
     internal fun shouldPopup(newer: Boolean, latest: String, skipped: String, snoozeUntil: Long, now: Long): Boolean =
-        false
+        newer && latest != skipped && now >= snoozeUntil
 
-    internal fun checkDue(lastCheck: Long, now: Long): Boolean = false
+    internal fun checkDue(lastCheck: Long, now: Long): Boolean = now - lastCheck >= CHECK_EVERY_MS
 
     internal fun highlights(notes: String): String {
         val lines = notes.lines().map { it.trim() }
