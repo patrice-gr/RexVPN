@@ -1,7 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#000000" android:pathData="M24,0h60a24,24 0 0,1 24,24v60a24,24 0 0,1 -24,24h-60a24,24 0 0,1 -24,-24v-60a24,24 0 0,1 24,-24z" />
-    <path android:strokeColor="#C9A86A" android:strokeWidth="9" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M24,80 V54 A30,30 0 0,1 84,54 V80" />
-    <path android:strokeColor="#C9A86A" android:strokeWidth="10" android:strokeLineCap="round" android:pathData="M66,44 L42,68" />
-    <path android:strokeColor="#FCDD09" android:strokeWidth="10" android:strokeLineCap="round" android:pathData="M42,44 L66,68" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Fond bleu drapeau RDC -->
+    <path
+        android:fillColor="#007FFF"
+        android:pathData="M24,0h60a24,24 0 0,1 24,24v60a24,24 0 0,1 -24,24h-60a24,24 0 0,1 -24,-24v-60a24,24 0 0,1 24,-24z" />
+    <!-- Bande jaune diagonale - bas gauche vers haut droit -->
+    <path
+        android:fillColor="#FCDD09"
+        android:pathData="M0,108 L28,108 L108,8 L108,0 L92,0 L0,92 Z" />
+    <!-- Bande rouge diagonale au milieu -->
+    <path
+        android:fillColor="#CE1025"
+        android:pathData="M0,108 L14,108 L108,14 L108,0 L104,0 L0,104 Z" />
+    <!-- Étoile jaune en haut à gauche -->
+    <path
+        android:fillColor="#FCDD09"
+        android:pathData="M22,12 L26,22 L36,22 L28,28 L31,38 L22,32 L13,38 L16,28 L8,22 L18,22 Z" />
 </vector>
