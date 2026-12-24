@@ -55,7 +55,7 @@ class EditorLockQaTest {
         assertTrue(Lock.hwMatches("AAAA-BBBB-CCCC-DDDD", "AAAA-BBBB-CCCC-DDDD"))
         assertTrue(Lock.hwMatches("aaaabbbbccccdddd", "AAAA-BBBB-CCCC-DDDD"))  // pasted without dashes/lowercase
         assertTrue(Lock.hwMatches("1111-2222, AAAA-BBBB-CCCC-DDDD", "AAAA-BBBB-CCCC-DDDD"))
-        assertFalse(Lock.hwMatches("1111-2222-3333-4444", "AAAA-BBBB-CCCC-DDDD"))
+        assertFalse(Lock.hwMatches("1111-2222-3333-4444", "AAAA-BBBB-CCCC-DDDD"))  // unusable list fails closed
         assertFalse(Lock.hwMatches("not-an-id", "AAAA-BBBB-CCCC-DDDD"))  // unusable list fails closed
     }
 
@@ -73,33 +73,37 @@ class EditorLockQaTest {
         assertEquals("rext://AAAAbbbbCCCC", n.toLink())
     }
 
-    // ---- locked format v2: only current ReX VPN files run ----
+    // ---- locked format v2: only current CRG TUN files run ----
     @Test fun lockedFormatGate() {
+        assertTrue(Lock.formatOk(JSONObject().put("app", "crgtun").put("v", Lock.FORMAT_V)))
         assertTrue(Lock.formatOk(JSONObject().put("app", "rexvpn").put("v", Lock.FORMAT_V)))
         assertFalse(Lock.formatOk(JSONObject().put("v", 1)))                                   // old version
         assertFalse(Lock.formatOk(JSONObject().put("app", "otherapp").put("v", Lock.FORMAT_V)))
-        assertFalse(Lock.formatOk(JSONObject().put("app", "rexvpn").put("v", Lock.FORMAT_V + 1)))
+        assertFalse(Lock.formatOk(JSONObject().put("app", "crgtun").put("v", Lock.FORMAT_V + 1)))
         assertFalse(Lock.formatOk(JSONObject()))
+        assertTrue(Lock.isLockedLink("crgtun://abc#Name"))
         assertTrue(Lock.isLockedLink("rexv://abc#Name"))
         assertTrue(Lock.isLockedLink("rext://abc#Name"))
         assertTrue(Lock.isLegacyLink("rext://abc#Name"))
+        assertFalse(Lock.isLegacyLink("crgtun://abc#Name"))
         assertFalse(Lock.isLegacyLink("rexv://abc#Name"))
         assertFalse(Lock.isLockedLink("vless://abc"))
     }
 
     @Test fun lockedSealOpenCurrentFormat() {
         val blob = Lock.seal(JSONObject().put("l", "vless://example"))
-        assertTrue(blob.startsWith("rexv://"))
+        assertTrue(blob.startsWith("crgtun://"))
         val o = Lock.open(blob)
         assertNotNull(o)
         assertEquals("vless://example", o!!.optString("l"))
         assertEquals(Lock.FORMAT_V, o.optInt("v"))
         // Same blob under the legacy rext:// scheme: never opened.
-        assertNull(Lock.open("rext://" + blob.removePrefix("rexv://")))
+        assertNull(Lock.open("rext://" + blob.removePrefix("crgtun://")))
         // Tampered blob: refused.
         val mid = blob.length / 2
         val bad = blob.substring(0, mid) + (if (blob[mid] == 'A') 'B' else 'A') + blob.substring(mid + 1)
         assertNull(Lock.open(bad))
+        assertNull(Lock.open("crgtun://AAAA"))
         assertNull(Lock.open("rexv://AAAA"))
         assertNull(Lock.open("vless://example"))
     }
