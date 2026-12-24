@@ -726,7 +726,7 @@ class MainActivity : Base() {
         item("gear", "Settings") { startActivity(Intent(this, SettingsActivity::class.java)) }
         item("info", "About") {
             AlertDialog.Builder(this).setTitle("CRG TUN $v")
-                .setMessage("A simple VPN client for your own servers (any V2Ray panel).\nOpen source: github.com/chaliraza777/ReXVPN")
+                .setMessage("CRG TUN - VPN rapide et securise pour le Congo.\n\nPour acheter un compte ou assistance :\nWhatsApp : +243 973 622 250")
                 .setPositiveButton("OK", null).show()
         }
         val sv = android.widget.ScrollView(this)
