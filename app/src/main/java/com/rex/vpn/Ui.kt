@@ -19,16 +19,16 @@ object C {
     init { set(false) }
     fun set(l: Boolean) {
         light = l
-        deep = 0xFF6D5DF6.toInt()
+        deep = 0xFF00CFFF.toInt()
         if (l) {
             // high contrast: pure white page, black text, readable grey (owner's choice)
             bg = 0xFFFFFFFF.toInt(); card = 0xFFFFFFFF.toInt(); card2 = 0xFFF4F4F4.toInt(); sel = 0xFFF1EDFF.toInt(); line = 0x40000000
-            text = 0xFF000000.toInt(); muted = 0xFF2E2E2E.toInt(); logc = 0xFF111111.toInt(); accent = 0xFF7C3AED.toInt()
+            text = 0xFF000000.toInt(); muted = 0xFF2E2E2E.toInt(); logc = 0xFF111111.toInt(); accent = 0xFF00CFFF.toInt()
             gold = 0xFFB45309.toInt(); green = 0xFF0F9F5F.toInt(); red = 0xFFDC2626.toInt(); amber = 0xFFC27803.toInt(); coral = 0xFFC2410C.toInt(); ripple = 0x1F000000
         } else {
             // high contrast: pure black page, white text, light grey (owner's choice); the accent stays violet
             bg = 0xFF000000.toInt(); card = 0xFF0C0C0C.toInt(); card2 = 0xFF161616.toInt(); sel = 0xFF16132A.toInt(); line = 0x47FFFFFF
-            text = 0xFFFFFFFF.toInt(); muted = 0xFFD9D9D9.toInt(); logc = 0xFFF0F0F0.toInt(); accent = 0xFF8B7CF8.toInt()
+            text = 0xFFFFFFFF.toInt(); muted = 0xFFD9D9D9.toInt(); logc = 0xFFF0F0F0.toInt(); accent = 0xFF00CFFF.toInt()
             gold = 0xFFFAC775.toInt(); green = 0xFF3FD18B.toInt(); red = 0xFFF26B6B.toInt(); amber = 0xFFF0B44C.toInt(); coral = 0xFFF0997B.toInt(); ripple = 0x22FFFFFF
         }
     }
@@ -380,7 +380,6 @@ fun android.app.Activity.updatePopup(info: Update.Info, onLater: () -> Unit, onS
         .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
 }
 
-
 /**
  * Bottom capsule geometry (dp), Ali's screenshot design: HOME segment, big
  * glowing power button, centre status/timer + outlined speed pill + config
@@ -396,8 +395,8 @@ object CapsuleGeo {
      *  (HEIGHT + BOTTOM). Any larger leaves a gap strip where the config
      *  list underneath peeks through — the glitch line Ali saw. */
     const val OVERLAY_BOTTOM = HEIGHT + BOTTOM
-    const val BUTTON = 52        // big round power button, easy to press
-    const val RING = 58          // single glowing ring frame around the button
+    const val BUTTON = 68        // big round power button, easy to press - BLEU NEON PHOTO 2
+    const val RING = 76          // single glowing ring frame around the button
     const val ICON = 32          // icon box; capsule glyph scale makes it ~26dp
     const val GAP = 4            // button right beside the centre text group
     // HOME/LOGS moved 7% of the capsule width inward from each border,
