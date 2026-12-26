@@ -351,7 +351,7 @@ class MainActivity : Base() {
         fab.gravity = Gravity.CENTER
         fab.contentDescription = "Connect"
         fab.background = fabBg(C.deep, C.accent)
-        fab.elevation = dp(4).toFloat()
+        fab.elevation = dp(12).toFloat()
         fabIcon = Ico(this, "power"); fabIcon.color = C.onAccent; fabIcon.glyphScale = 0.72f
         // icon/spinner scale with the button so nothing clips on small screens
         val fabIconDp = (CapsuleGeo.buttonSize(screenDp) * 0.8).toInt()
@@ -372,8 +372,8 @@ class MainActivity : Base() {
             }
             false
         }
-        fabRing.addView(fab, FrameLayout.LayoutParams(dp(CapsuleGeo.buttonSize(screenDp)), dp(CapsuleGeo.buttonSize(screenDp)), Gravity.CENTER))
-        pill.addView(fabRing, FrameLayout.LayoutParams(dp(CapsuleGeo.ringSize(screenDp)), dp(CapsuleGeo.ringSize(screenDp)),
+        fabRing.addView(fab, FrameLayout.LayoutParams(dp(CapsuleGeo.buttonSize(screenDp) + 16), dp(CapsuleGeo.buttonSize(screenDp) + 16), Gravity.CENTER))
+        pill.addView(fabRing, FrameLayout.LayoutParams(dp(CapsuleGeo.ringSize(screenDp) + 16), dp(CapsuleGeo.ringSize(screenDp) + 16), Gravity.START or Gravity.CENTER_VERTICAL).also { it.leftMargin = dp(CapsuleGeo.ringLeft(screenDp).toInt()) }),
             Gravity.START or Gravity.CENTER_VERTICAL).also { it.leftMargin = dp(CapsuleGeo.ringLeft(screenDp).toInt()) })
 
         val stack = LinearLayout(this)
