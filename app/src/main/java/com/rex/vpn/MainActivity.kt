@@ -372,7 +372,7 @@ class MainActivity : Base() {
             }
             false
         }        
-        fabRing.addView(fab, FrameLayout.LayoutParams(dp(CapsuleGeo.buttonSize(screenDp) + 16), dp(CapsuleGeo.buttonSize(screenDp) + 16), Gravity.CENTER)),
+        fabRing.addView(fab, FrameLayout.LayoutParams(dp(CapsuleGeo.buttonSize(screenDp) + 16), dp(CapsuleGeo.buttonSize(screenDp) + 16), Gravity.CENTER))
         pill.addView(fabRing, FrameLayout.LayoutParams(dp(CapsuleGeo.ringSize(screenDp) + 16), dp(CapsuleGeo.ringSize(screenDp) + 16), Gravity.START or Gravity.CENTER_VERTICAL).also { it.leftMargin = dp(CapsuleGeo.ringLeft(screenDp).toInt()) }),
             Gravity.START or Gravity.CENTER_VERTICAL).also { it.leftMargin = dp(CapsuleGeo.ringLeft(screenDp).toInt()) })
 
